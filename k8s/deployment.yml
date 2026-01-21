@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: podomoro-deployment
+  labels:
+    app: podomoro
+spec:
+  replicas: 2  # Menjalankan 2 Pods sekaligus (High Availability)
+  selector:
+    matchLabels:
+      app: podomoro
+  template:
+    metadata:
+      labels:
+        app: podomoro
+    spec:
+      containers:
+        - name: podomoro-container
+          image: podomoro-app:latest
+          imagePullPolicy: Never # PENTING: Agar k8s ambil image dari lokal komputer, bukan internet
+          ports:
+            - containerPort: 3000
+          env:
+            # Mengarahkan Prisma ke file database di dalam container
+            - name: DATABASE_URL
+              value: "file:/app/prisma/dev.db"
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
